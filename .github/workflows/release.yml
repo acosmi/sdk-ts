@@ -47,9 +47,9 @@ jobs:
         uses: actions/setup-node@v6
         with:
           # SDK ships engines.node >= 18 (consumer compat unchanged). CI itself
-          # runs on Node 24 to align with the JS-action runtime above.
+          # runs on Node 24 (npm 11+) to natively support OIDC Trusted Publishing
+          # without a static NPM_TOKEN or generated _authToken .npmrc stub.
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
       - name: Install dependencies
@@ -76,9 +76,9 @@ jobs:
         run: npm run docs
 
       - name: Publish to npm
+        # Uses npm Trusted Publishing (OIDC via `permissions: id-token: write`).
+        # Intentionally omits NODE_AUTH_TOKEN so stale static tokens never shadow OIDC.
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
