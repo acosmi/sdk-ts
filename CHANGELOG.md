@@ -1,3 +1,9 @@
+## 2.20.2
+
+- **发布链升级与开发依赖清扫（零运行时行为变化）**：
+  - 发布工作流切换至 npm OIDC Trusted Publishing（`npm publish --provenance --access public`，不再依赖静态 `NPM_TOKEN`）。
+  - 随本版收口开发依赖安全更新（`vitest` / `vite` / `markdown-it` / `js-yaml` / `brace-expansion` / `esbuild` 等，详见 `76e6e62f`）；零运行时依赖与公开 API 签名均未变化。
+
 ## 2.20.1
 
 - **令牌端点的 429 不再清空本机凭据。** 限流在授权逻辑之前就把请求拒掉，刷新令牌按构造没有被轮换；但 429 的响应体不是 OAuth 形态（网关业务形态是 `{"code":429,"message":…}`），旧版读不到 `error` 字段，于是落进「刷新结果未知」，把 `tokenSet` 清空并置 `reauth_required` —— 用户看到「登录状态已过期」，而服务端那枚刷新令牌其实完好。现在 `refresh()` 先看状态码：429 一律判「未轮换」，不解析响应体（体可以是任意形态，甚至不是 JSON）。
